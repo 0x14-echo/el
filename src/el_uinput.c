@@ -409,10 +409,14 @@ int el_uinput_uygula(el_uinput_aygit *aygit, const el_komut *komut)
 		break;
 
 	case EL_KMT_MOVE_REL: {
+		int bas_x = aygit->imlec_x;
+		int bas_y = aygit->imlec_y;
 		int uyg_dx = 0;
 		int uyg_dy = 0;
 		int kalan_x;
 		int kalan_y;
+		int ara_x;
+		int ara_y;
 
 		(void)el_bagil_sinir_hesapla(&aygit->imlec_x, &aygit->imlec_y,
 					     aygit->ekran_genislik,
@@ -424,21 +428,33 @@ int el_uinput_uygula(el_uinput_aygit *aygit, const el_komut *komut)
 		}
 		kalan_x = uyg_dx;
 		kalan_y = uyg_dy;
+		ara_x = bas_x;
+		ara_y = bas_y;
 		while (kalan_x != 0 || kalan_y != 0) {
 			int parca_x = sinirla(kalan_x, -EL_YUMUSAK_ADIM_AZAMI,
 					      EL_YUMUSAK_ADIM_AZAMI);
 			int parca_y = sinirla(kalan_y, -EL_YUMUSAK_ADIM_AZAMI,
 					      EL_YUMUSAK_ADIM_AZAMI);
-			if (parca_x != 0) {
-				r = olay_gonder(aygit->fd_fare_bagil, EV_REL,
-						REL_X, parca_x);
-			}
-			if (r == 0 && parca_y != 0) {
-				r = olay_gonder(aygit->fd_fare_bagil, EV_REL,
-						REL_Y, parca_y);
-			}
-			if (r == 0) {
-				r = senkron_gonder(aygit->fd_fare_bagil);
+			ara_x += parca_x;
+			ara_y += parca_y;
+			if (aygit->mutlak_ilklendi) {
+				/*
+				 * MOVE_ABS ile senkron kurulduysa X11/libinput ivmelenme
+				 * kaymasını önlemek için adımları mutlak eksenden uygula.
+				 */
+				r = mutlak_git(aygit, ara_x, ara_y);
+			} else {
+				if (parca_x != 0) {
+					r = olay_gonder(aygit->fd_fare_bagil, EV_REL,
+							REL_X, parca_x);
+				}
+				if (r == 0 && parca_y != 0) {
+					r = olay_gonder(aygit->fd_fare_bagil, EV_REL,
+							REL_Y, parca_y);
+				}
+				if (r == 0) {
+					r = senkron_gonder(aygit->fd_fare_bagil);
+				}
 			}
 			if (r != 0) {
 				break;
