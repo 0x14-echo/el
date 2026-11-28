@@ -1,0 +1,9 @@
+# Derleme çıktıları
+build/
+el
+el-asan
+tests/test_proto
+*.o
+*.sock
+*.log
+.DS_Store
