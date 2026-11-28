@@ -88,10 +88,44 @@ static void hatali_komutlari_sinama(void)
 	assert(strlen(hata) > 0);
 }
 
+static void bagil_sinir_korumasini_sinama(void)
+{
+	int x = 1910;
+	int y = 540;
+	int udx = 0;
+	int udy = 0;
+
+	/* Sağ kenara çarpma -> dışa geçiş yok, -20 px geri sekme */
+	assert(el_bagil_sinir_hesapla(&x, &y, 1920, 1080, 24, 0, &udx, &udy) == 1);
+	assert(udx == -EL_GERI_SEKME_PX && udy == 0);
+	assert(x == 1919 - EL_GERI_SEKME_PX && y == 540);
+
+	/* Sol kenara çarpma -> +20 px geri sekme */
+	x = 8;
+	assert(el_bagil_sinir_hesapla(&x, &y, 1920, 1080, -16, 0, &udx, &udy) == 1);
+	assert(udx == EL_GERI_SEKME_PX && x == EL_GERI_SEKME_PX);
+
+	/* Alt ve üst kenarlara çarpma */
+	y = 1075;
+	assert(el_bagil_sinir_hesapla(&x, &y, 1920, 1080, 0, 16, &udx, &udy) == 1);
+	assert(udy == -EL_GERI_SEKME_PX && y == 1079 - EL_GERI_SEKME_PX);
+
+	y = 5;
+	assert(el_bagil_sinir_hesapla(&x, &y, 1920, 1080, 0, -16, &udx, &udy) == 1);
+	assert(udy == EL_GERI_SEKME_PX && y == EL_GERI_SEKME_PX);
+
+	/* Normal bölge hareketi */
+	x = 500;
+	y = 500;
+	assert(el_bagil_sinir_hesapla(&x, &y, 1920, 1080, 16, -8, &udx, &udy) == 0);
+	assert(udx == 16 && udy == -8 && x == 516 && y == 492);
+}
+
 int main(void)
 {
 	gecerli_komutlari_sinama();
 	hatali_komutlari_sinama();
+	bagil_sinir_korumasini_sinama();
 	printf("el: tüm protokol birim testleri geçti.\n");
 	return 0;
 }

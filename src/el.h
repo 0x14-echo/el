@@ -6,6 +6,9 @@
 #define EL_SURUM "0.1.0"
 #define EL_TUS_EN_AZ 1
 #define EL_TUS_EN_FAZLA 248
+#define EL_GERI_SEKME_PX 20
+#define EL_SINIR_PAYI_PX 10
+#define EL_YUMUSAK_ADIM_AZAMI 24
 
 /* Desteklenen donanım girdi komutları */
 typedef enum {
@@ -55,6 +58,8 @@ typedef struct {
 	int fd_fare_mutlak;
 	int ekran_genislik;
 	int ekran_yukseklik;
+	int imlec_x;
+	int imlec_y;
 	int son_mutlak_x;
 	int son_mutlak_y;
 	int mutlak_ilklendi;
@@ -82,6 +87,14 @@ int el_uinput_uygula(el_uinput_aygit *aygit, const el_komut *komut);
 
 /* Basılı kalmış tüm tuş ve düğmeleri bırakır, aygıtları yok eder ve kapatır. */
 void el_uinput_kapat(el_uinput_aygit *aygit);
+
+/*
+ * Bağıl hareket komutunu ekran sınırlarına göre denetler (propriyosepsiyon).
+ * Ekran sınırına dayanıldığında dışa gidiş engellenir ve ters yöne
+ * EL_GERI_SEKME_PX geri sekme hesaplanır. Sınır teması olduysa 1, yoksa 0 döner.
+ */
+int el_bagil_sinir_hesapla(int *imlec_x, int *imlec_y, int ekran_g, int ekran_y,
+			   int dx, int dy, int *uyg_dx, int *uyg_dy);
 
 /* Milisaniye cinsinden POSIX nanosleep beklemesi */
 void el_uyku_ms(unsigned int ms);

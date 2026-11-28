@@ -186,3 +186,58 @@ el_ayristir_sonuc el_satir_ayristir(const char *satir, el_komut *cikti,
 	hata_yaz(hata_tamponu, hata_boyut, "Bilinmeyen komut");
 	return EL_AYRISTIR_HATA;
 }
+
+int el_bagil_sinir_hesapla(int *imlec_x, int *imlec_y, int ekran_g, int ekran_y,
+			   int dx, int dy, int *uyg_dx, int *uyg_dy)
+{
+	int carpti = 0;
+	int sekme_x;
+	int sekme_y;
+	long hedef_x;
+	long hedef_y;
+
+	if (imlec_x == NULL || imlec_y == NULL || uyg_dx == NULL || uyg_dy == NULL ||
+	    ekran_g < 2 || ekran_y < 2) {
+		if (uyg_dx != NULL) {
+			*uyg_dx = 0;
+		}
+		if (uyg_dy != NULL) {
+			*uyg_dy = 0;
+		}
+		return 0;
+	}
+
+	sekme_x = (ekran_g - 1 >= EL_GERI_SEKME_PX) ? EL_GERI_SEKME_PX : (ekran_g - 1);
+	sekme_y = (ekran_y - 1 >= EL_GERI_SEKME_PX) ? EL_GERI_SEKME_PX : (ekran_y - 1);
+
+	hedef_x = (long)*imlec_x + (long)dx;
+	hedef_y = (long)*imlec_y + (long)dy;
+
+	if (hedef_x >= (long)(ekran_g - 1) || (*imlec_x >= ekran_g - 1 && dx > 0)) {
+		*uyg_dx = -sekme_x;
+		*imlec_x = (ekran_g - 1) - sekme_x;
+		carpti = 1;
+	} else if (hedef_x <= 0 || (*imlec_x <= 0 && dx < 0)) {
+		*uyg_dx = sekme_x;
+		*imlec_x = sekme_x;
+		carpti = 1;
+	} else {
+		*uyg_dx = dx;
+		*imlec_x = (int)hedef_x;
+	}
+
+	if (hedef_y >= (long)(ekran_y - 1) || (*imlec_y >= ekran_y - 1 && dy > 0)) {
+		*uyg_dy = -sekme_y;
+		*imlec_y = (ekran_y - 1) - sekme_y;
+		carpti = 1;
+	} else if (hedef_y <= 0 || (*imlec_y <= 0 && dy < 0)) {
+		*uyg_dy = sekme_y;
+		*imlec_y = sekme_y;
+		carpti = 1;
+	} else {
+		*uyg_dy = dy;
+		*imlec_y = (int)hedef_y;
+	}
+
+	return carpti;
+}

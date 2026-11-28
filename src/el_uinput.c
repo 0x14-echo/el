@@ -307,6 +307,8 @@ int el_uinput_ac(el_uinput_aygit *aygit, int genislik, int yukseklik,
 	aygit->fd_fare_mutlak = -1;
 	aygit->ekran_genislik = genislik;
 	aygit->ekran_yukseklik = yukseklik;
+	aygit->imlec_x = genislik / 2;
+	aygit->imlec_y = yukseklik / 2;
 	aygit->ayrinti = ayrinti;
 
 	aygit->fd_klavye = klavye_olustur();
@@ -382,6 +384,8 @@ static int mutlak_git(el_uinput_aygit *aygit, int hedef_x, int hedef_y)
 		return -1;
 	}
 
+	aygit->imlec_x = x;
+	aygit->imlec_y = y;
 	aygit->son_mutlak_x = x;
 	aygit->son_mutlak_y = y;
 	aygit->mutlak_ilklendi = 1;
@@ -404,22 +408,46 @@ int el_uinput_uygula(el_uinput_aygit *aygit, const el_komut *komut)
 		r = mutlak_git(aygit, komut->a, komut->b);
 		break;
 
-	case EL_KMT_MOVE_REL:
-		if (komut->a == 0 && komut->b == 0) {
+	case EL_KMT_MOVE_REL: {
+		int uyg_dx = 0;
+		int uyg_dy = 0;
+		int kalan_x;
+		int kalan_y;
+
+		(void)el_bagil_sinir_hesapla(&aygit->imlec_x, &aygit->imlec_y,
+					     aygit->ekran_genislik,
+					     aygit->ekran_yukseklik,
+					     komut->a, komut->b,
+					     &uyg_dx, &uyg_dy);
+		if (uyg_dx == 0 && uyg_dy == 0) {
 			return 0;
 		}
-		if (komut->a != 0) {
-			r = olay_gonder(aygit->fd_fare_bagil, EV_REL, REL_X,
-					komut->a);
-		}
-		if (r == 0 && komut->b != 0) {
-			r = olay_gonder(aygit->fd_fare_bagil, EV_REL, REL_Y,
-					komut->b);
-		}
-		if (r == 0) {
-			r = senkron_gonder(aygit->fd_fare_bagil);
+		kalan_x = uyg_dx;
+		kalan_y = uyg_dy;
+		while (kalan_x != 0 || kalan_y != 0) {
+			int parca_x = sinirla(kalan_x, -EL_YUMUSAK_ADIM_AZAMI,
+					      EL_YUMUSAK_ADIM_AZAMI);
+			int parca_y = sinirla(kalan_y, -EL_YUMUSAK_ADIM_AZAMI,
+					      EL_YUMUSAK_ADIM_AZAMI);
+			if (parca_x != 0) {
+				r = olay_gonder(aygit->fd_fare_bagil, EV_REL,
+						REL_X, parca_x);
+			}
+			if (r == 0 && parca_y != 0) {
+				r = olay_gonder(aygit->fd_fare_bagil, EV_REL,
+						REL_Y, parca_y);
+			}
+			if (r == 0) {
+				r = senkron_gonder(aygit->fd_fare_bagil);
+			}
+			if (r != 0) {
+				break;
+			}
+			kalan_x -= parca_x;
+			kalan_y -= parca_y;
 		}
 		break;
+	}
 
 	case EL_KMT_BTN_DOWN:
 	case EL_KMT_BTN_UP: {
